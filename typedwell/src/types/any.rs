@@ -1,3 +1,5 @@
+use inkwell::types::AnyType as OriginalAnyType;
+
 use crate::{HasContext, Wrapper};
 
 crate::create_wrapper! {
@@ -15,6 +17,19 @@ where
     T: crate::HasContext<'ctx>,
     T: Copy,
 {
+}
+
+impl<'ctx, T: AnyType<'ctx>> crate::Value<'ctx, T> {
+    pub fn into_any_value_enum(self) -> crate::Value<'ctx, AnyTypeEnum<'ctx>> {
+        crate::Value {
+            original: self.original,
+            ctx: self.get_context(),
+            ty: AnyTypeEnum {
+                original: self.ty.into_original().as_any_type_enum(),
+                ctx: self.ty.get_context(),
+            },
+        }
+    }
 }
 
 impl<'ctx> crate::Value<'ctx, AnyTypeEnum<'ctx>> {
