@@ -10,7 +10,6 @@ crate::create_wrapper! {
     #[derive(Clone, Copy)]
     pub struct FunctionType[A: args::FunctionArgs<'ctx>, R: crate::AnyType<'ctx>][A, R] => inkwell::types::FunctionType<'ctx> {
         param_types: A,
-        return_ty: R,
     }
 }
 
@@ -42,7 +41,6 @@ where
             },
             ctx: self.get_context(),
             param_types,
-            return_ty: *self,
         }
     }
 }
@@ -84,7 +82,6 @@ where
         crate::BasicBlock {
             original,
             ctx: &self.get_context(),
-            function_ty: self.ty,
             builder,
         }
     }
