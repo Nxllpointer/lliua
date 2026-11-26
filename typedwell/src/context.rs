@@ -20,6 +20,20 @@ impl Context {
         }
     }
 
+    pub fn u64_type(&self) -> crate::U64Type<'_> {
+        crate::IntType {
+            original: self.get_original().i64_type(),
+            ctx: self,
+        }
+    }
+
+    pub fn i64_type(&self) -> crate::I64Type<'_> {
+        crate::IntType {
+            original: self.get_original().i64_type(),
+            ctx: self,
+        }
+    }
+
     pub fn u32_type(&self) -> crate::U32Type<'_> {
         crate::IntType {
             original: self.get_original().i32_type(),
