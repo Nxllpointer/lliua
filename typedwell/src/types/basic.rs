@@ -7,10 +7,19 @@ crate::create_wrapper! {
     pub struct BasicTypeEnum => inkwell::types::BasicTypeEnum<'ctx> {}
 }
 
-pub trait BasicType<'ctx>: crate::AnyType<'ctx, Original: inkwell::types::BasicType<'ctx>> {}
-impl<'ctx, T> BasicType<'ctx> for T where
-    T: crate::AnyType<'ctx, Original: inkwell::types::BasicType<'ctx>>
+pub trait BasicType<'ctx>: crate::AnyType<'ctx, Original: inkwell::types::BasicType<'ctx>> {
+    fn into_basic_type_enum(self) -> BasicTypeEnum<'ctx>;
+}
+impl<'ctx, T> BasicType<'ctx> for T
+where
+    T: crate::AnyType<'ctx, Original: inkwell::types::BasicType<'ctx>>,
 {
+    fn into_basic_type_enum(self) -> BasicTypeEnum<'ctx> {
+        BasicTypeEnum {
+            original: self.get_original().as_basic_type_enum(),
+            ctx: self.get_context(),
+        }
+    }
 }
 
 impl<'ctx, T: BasicType<'ctx>> crate::Value<'ctx, T> {

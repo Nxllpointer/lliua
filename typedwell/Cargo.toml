@@ -6,3 +6,4 @@ edition = "2024"
 [dependencies]
 inkwell.workspace = true
 impl-trait-for-tuples.workspace = true
+pastey.workspace = true

@@ -8,7 +8,6 @@ pub trait HasContext<'ctx> {
     fn get_context(&self) -> &'ctx crate::Context;
 }
 
-#[macro_export]
 macro_rules! create_wrapper {
     (
         $(#[$attr:meta])*

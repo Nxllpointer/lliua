@@ -1,3 +1,5 @@
+use std::borrow::Borrow;
+
 use inkwell::values::AnyValue;
 
 use crate::{AsArrayType, Wrapper};
@@ -73,6 +75,24 @@ impl Context {
         crate::FloatType {
             original: self.get_original().f64_type(),
             ctx: self,
+        }
+    }
+
+    pub fn struct_type<'ctx, M: crate::StructMembers<'ctx>>(
+        &'ctx self,
+        members: M,
+    ) -> crate::StructType<'ctx, M> {
+        let original_member_types: Vec<inkwell::types::BasicTypeEnum<'ctx>> = members
+            .get_member_types()
+            .borrow()
+            .iter()
+            .map(|t| *t.get_original())
+            .collect();
+
+        crate::StructType {
+            original: self.get_original().struct_type(&original_member_types, false),
+            ctx: self,
+            members
         }
     }
 

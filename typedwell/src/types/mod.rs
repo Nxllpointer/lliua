@@ -5,6 +5,7 @@ mod float;
 mod function;
 mod int;
 mod pointer;
+mod r#struct;
 
 pub use any::*;
 pub use array::*;
@@ -13,3 +14,4 @@ pub use float::*;
 pub use function::*;
 pub use int::*;
 pub use pointer::*;
+pub use r#struct::*;
