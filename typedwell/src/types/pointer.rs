@@ -13,7 +13,7 @@ pub trait AsPointerType<'ctx>: Sized {
     fn ptr_type(&self) -> PointerType<'ctx, Self>;
 }
 
-impl<'ctx, T: crate::BasicType<'ctx>> AsPointerType<'ctx> for T {
+impl<'ctx, T: crate::AnyType<'ctx>> AsPointerType<'ctx> for T {
     fn ptr_type(&self) -> PointerType<'ctx, T> {
         PointerType {
             original: self
