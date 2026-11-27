@@ -1,4 +1,4 @@
-use tw::{AsFunctionType, AsPointerType};
+use tw::AsFunctionType;
 
 mod types;
 
@@ -35,12 +35,7 @@ impl Lliua<'_> {
         let module = ctx.create_module("lliua_program");
         let types = crate::types::Types::new(&ctx);
 
-        let printf = module.add_function(
-            "printf",
-            ctx.i32_type()
-                .function_type((ctx.u8_type().ptr_type(),), true),
-            Some(tw::Linkage::External),
-        );
+        let printf = module.add_function("printf", types.printf, Some(tw::Linkage::External));
 
         let mut lliua = Lliua {
             ctx: &ctx,
