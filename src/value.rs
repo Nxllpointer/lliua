@@ -1,5 +1,5 @@
 #[derive(Clone, Copy, Debug)]
-pub enum LliuaValueType {
+pub enum ValueType {
     Num = 1,
 }
 
