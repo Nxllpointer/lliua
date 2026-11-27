@@ -3,15 +3,16 @@ pub struct Value<'ctx> {
 }
 
 #[derive(Clone, Copy, Debug)]
-pub enum ValueType {
+pub enum ValueKind {
     Num = 1,
 }
 
 tw::create_struct! {
+    #[derive(Clone, Copy, Debug)]
     pub struct RtValue {
-        pub ty: tw::U8Type<'ctx>,
-        pub dim_count: tw::U32Type<'ctx>,
-        pub shape: tw::PointerType<'ctx, tw::ArrayType<'ctx, tw::U32Type<'ctx>>>,
-        pub data: tw::PointerType<'ctx, tw::VoidType<'ctx>>
+        pub value_kind: crate::types::ValueKindType<'ctx>,
+        pub dim_count: crate::types::DimCountType<'ctx>,
+        pub shape_ptr: crate::types::ShapePtrType<'ctx>,
+        pub data_ptr: tw::PointerType<'ctx, tw::VoidType<'ctx>>
     }
 }
