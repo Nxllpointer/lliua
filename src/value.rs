@@ -1,3 +1,7 @@
+pub struct Value<'ctx> {
+    pub rt_value: tw::Value<'ctx, tw::PointerType<'ctx, crate::types::RtValueType<'ctx>>>,
+}
+
 #[derive(Clone, Copy, Debug)]
 pub enum ValueType {
     Num = 1,
