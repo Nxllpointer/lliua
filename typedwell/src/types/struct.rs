@@ -114,5 +114,3 @@ macro_rules! create_struct {
         }
     };
 }
-
-

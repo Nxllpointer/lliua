@@ -1,6 +1,7 @@
 use tw::AsFunctionType;
 
 mod types;
+mod value;
 
 pub fn compile() {
     Lliua::with_new(|lliua| {
