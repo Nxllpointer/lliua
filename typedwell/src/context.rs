@@ -22,6 +22,13 @@ impl Context {
         }
     }
 
+    pub fn void_type(&self) -> crate::VoidType<'_> {
+        crate::VoidType {
+            original: self.get_original().void_type(),
+            ctx: self,
+        }
+    }
+
     pub fn u64_type(&self) -> crate::U64Type<'_> {
         crate::IntType {
             original: self.get_original().i64_type(),
@@ -90,9 +97,11 @@ impl Context {
             .collect();
 
         crate::StructType {
-            original: self.get_original().struct_type(&original_member_types, false),
+            original: self
+                .get_original()
+                .struct_type(&original_member_types, false),
             ctx: self,
-            members
+            members,
         }
     }
 
