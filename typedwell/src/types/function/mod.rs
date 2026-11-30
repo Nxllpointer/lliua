@@ -8,7 +8,7 @@ mod args;
 
 crate::create_wrapper! {
     #[derive(Clone, Copy)]
-    pub struct FunctionType[A: args::FunctionArgs<'ctx>, R: crate::AnyType<'ctx>][A, R] => inkwell::types::FunctionType<'ctx> {
+    pub struct FunctionType[A, R][A, R] => inkwell::types::FunctionType<'ctx> {
         param_types: A,
     }
 }
@@ -18,19 +18,14 @@ crate::create_wrapper! {
     pub struct CallSiteType[R][R] => inkwell::types::AnyTypeEnum<'ctx> {}
 }
 
-pub trait AsFunctionType<'ctx, A, R>
-where
-    A: args::FunctionArgs<'ctx>,
-    R: crate::AnyType<'ctx>,
-{
+pub trait AsFunctionType<'ctx, A, R> {
     fn function_type(&self, param_types: A, is_var_args: bool) -> FunctionType<'ctx, A, R>;
 }
 
 impl<'ctx, A, R> AsFunctionType<'ctx, A, R> for R
 where
     A: args::FunctionArgs<'ctx>,
-    R: crate::AnyType<'ctx>,
-    R::Original: inkwell::types::BasicType<'ctx>,
+    R: crate::BasicType<'ctx>,
 {
     fn function_type(&self, param_types: A, is_var_args: bool) -> FunctionType<'ctx, A, R> {
         FunctionType {
@@ -48,7 +43,6 @@ where
 impl<'ctx, A, R> crate::Value<'ctx, crate::FunctionType<'ctx, A, R>>
 where
     A: args::FunctionArgs<'ctx>,
-    R: crate::AnyType<'ctx>,
 {
     pub fn get_args(&self) -> A::BodyValues {
         let original_args: Vec<inkwell::values::BasicMetadataValueEnum> = self
@@ -62,11 +56,7 @@ where
     }
 }
 
-impl<'ctx, P, R> crate::Value<'ctx, crate::FunctionType<'ctx, P, R>>
-where
-    P: args::FunctionArgs<'ctx>,
-    R: crate::AnyType<'ctx>,
-{
+impl<'ctx, P, R> crate::Value<'ctx, crate::FunctionType<'ctx, P, R>> {
     pub fn append_basic_block(
         &self,
         name: &str,
@@ -86,9 +76,7 @@ where
         }
     }
 }
-impl<'ctx, A: args::FunctionArgs<'ctx>, R: crate::BasicType<'ctx>>
-    crate::BasicBlock<'ctx, crate::FunctionType<'ctx, A, R>>
-{
+impl<'ctx, A, R> crate::BasicBlock<'ctx, crate::FunctionType<'ctx, A, R>> {
     pub fn build_return(&self, value: Option<crate::Value<R>>) {
         match value {
             Some(value) => self
@@ -111,7 +99,6 @@ impl<'ctx, F> crate::BasicBlock<'ctx, F> {
     ) -> crate::Value<'ctx, CallSiteType<'ctx, R>>
     where
         P: args::FunctionArgs<'ctx>,
-        R: crate::AnyType<'ctx>,
     {
         self.build_variadic_call(function, args, &[], name)
     }
@@ -125,7 +112,6 @@ impl<'ctx, F> crate::BasicBlock<'ctx, F> {
     ) -> crate::Value<'ctx, CallSiteType<'ctx, R>>
     where
         P: args::FunctionArgs<'ctx>,
-        R: crate::AnyType<'ctx>,
     {
         let combined_args: Vec<inkwell::values::BasicMetadataValueEnum> = std::iter::chain(
             P::call_values(args).borrow().iter().copied(),
