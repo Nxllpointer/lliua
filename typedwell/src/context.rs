@@ -71,6 +71,13 @@ impl Context {
         }
     }
 
+    pub fn bool_type(&self) -> crate::BoolType<'_> {
+        crate::IntType {
+            original: self.get_original().bool_type(),
+            ctx: self,
+        }
+    }
+
     pub fn f32_type(&self) -> crate::F32Type<'_> {
         crate::FloatType {
             original: self.get_original().f32_type(),

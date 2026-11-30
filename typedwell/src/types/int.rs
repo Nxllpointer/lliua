@@ -8,6 +8,7 @@ pub type U32Type<'ctx> = IntType<'ctx, 32, false>;
 pub type I32Type<'ctx> = IntType<'ctx, 32, true>;
 pub type U8Type<'ctx> = IntType<'ctx, 8, false>;
 pub type I8Type<'ctx> = IntType<'ctx, 8, true>;
+pub type BoolType<'ctx> = IntType<'ctx, 1, false>;
 
 crate::create_wrapper! {
     #[derive(Clone, Copy)]
