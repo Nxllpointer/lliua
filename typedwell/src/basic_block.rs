@@ -1,6 +1,6 @@
 use inkwell::{types::BasicType, values::AnyValue};
 
-use crate::{AsPointerType, HasContext, Wrapper};
+use crate::{AsArrayType, AsPointerType, HasContext, Wrapper};
 
 crate::create_wrapper! {
     pub struct BasicBlock[F][F] => inkwell::basic_block::BasicBlock<'ctx> {
@@ -43,6 +43,43 @@ impl<'ctx, F> BasicBlock<'ctx, F> {
                 .as_any_value_enum(),
             ctx: self.get_context(),
             ty: ty.ptr_type(),
+        }
+    }
+
+    pub fn build_malloc<T: crate::BasicType<'ctx>>(
+        &self,
+        ty: T,
+        name: &str,
+    ) -> crate::Value<'ctx, crate::PointerType<'ctx, T>> {
+        crate::Value {
+            original: self
+                .builder
+                .build_malloc(ty.get_original().as_basic_type_enum(), name)
+                .unwrap()
+                .as_any_value_enum(),
+            ctx: self.get_context(),
+            ty: ty.ptr_type(),
+        }
+    }
+
+    pub fn build_array_malloc<T: crate::BasicType<'ctx>, const BITS: usize>(
+        &self,
+        ty: T,
+        size: crate::Value<'ctx, crate::IntType<'ctx, BITS, false>>,
+        name: &str,
+    ) -> crate::Value<'ctx, crate::PointerType<'ctx, crate::ArrayType<'ctx, T>>> {
+        crate::Value {
+            original: self
+                .builder
+                .build_array_malloc(
+                    ty.get_original().as_basic_type_enum(),
+                    size.get_original().into_int_value(),
+                    name,
+                )
+                .unwrap()
+                .as_any_value_enum(),
+            ctx: self.get_context(),
+            ty: ty.array_type(0).ptr_type(),
         }
     }
 }
