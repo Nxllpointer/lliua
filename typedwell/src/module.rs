@@ -8,15 +8,12 @@ crate::create_wrapper! {
 }
 
 impl<'ctx> Module<'ctx> {
-    pub fn add_function<T>(
+    pub fn add_function<A, R>(
         &self,
         name: &str,
-        ty: T,
+        ty: crate::FunctionType<'ctx, A, R>,
         linkage: Option<Linkage>,
-    ) -> crate::Value<'ctx, T>
-    where
-        T: crate::Wrapper<'ctx, Original = inkwell::types::FunctionType<'ctx>>,
-    {
+    ) -> crate::Value<'ctx, crate::FunctionType<'ctx, A, R>> {
         crate::Value {
             original: self
                 .get_original()
