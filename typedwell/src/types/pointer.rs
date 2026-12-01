@@ -41,9 +41,21 @@ impl<'ctx, T: crate::BasicType<'ctx>>
 {
     pub fn decay_array(&self) -> crate::Value<'ctx, PointerType<'ctx, T>> {
         crate::Value {
-            original: self.original,
+            original: self.into_original(),
             ctx: self.get_context(),
             ty: self.ty.pointee_ty.element_ty.ptr_type(),
+        }
+    }
+
+    pub fn as_opaque(&self) -> crate::Value<'ctx, PointerType<'ctx, crate::VoidType<'ctx>>> {
+        crate::Value {
+            original: self.into_original(),
+            ctx: self.get_context(),
+            ty: crate::PointerType {
+                original: self.get_context().void_type().ptr_type().into_original(),
+                ctx: self.get_context(),
+                pointee_ty: self.get_context().void_type(),
+            },
         }
     }
 }
