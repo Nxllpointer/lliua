@@ -1,4 +1,4 @@
-use inkwell::types::BasicType as OriginalBasicType;
+use inkwell::{types::BasicType as OriginalBasicType, values::AnyValue};
 
 use crate::HasContext;
 
@@ -9,6 +9,7 @@ crate::create_wrapper! {
 
 pub trait BasicType<'ctx>: crate::AnyType<'ctx, Original: inkwell::types::BasicType<'ctx>> {
     fn into_basic_type_enum(self) -> BasicTypeEnum<'ctx>;
+    fn size_of(&self) -> Option<crate::Value<'ctx, crate::U64Type<'ctx>>>;
 }
 impl<'ctx, T> BasicType<'ctx> for T
 where
@@ -19,6 +20,14 @@ where
             original: self.get_original().as_basic_type_enum(),
             ctx: self.get_context(),
         }
+    }
+
+    fn size_of(&self) -> Option<crate::Value<'ctx, crate::U64Type<'ctx>>> {
+        self.get_original().size_of().map(|size| crate::Value {
+            original: size.as_any_value_enum(),
+            ctx: self.get_context(),
+            ty: self.get_context().u64_type(),
+        })
     }
 }
 
