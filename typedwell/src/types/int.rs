@@ -15,6 +15,38 @@ crate::create_wrapper! {
     pub struct IntType[const BITS: usize, const SIGNED: bool][BITS, SIGNED] => inkwell::types::IntType<'ctx> {}
 }
 
+pub enum IntPredicate {
+    EQ,
+    NE,
+    GT,
+    GE,
+    LT,
+    LE,
+}
+
+impl IntPredicate {
+    fn into_original(&self, signed: bool) -> inkwell::IntPredicate {
+        match signed {
+            false => match self {
+                IntPredicate::EQ => inkwell::IntPredicate::EQ,
+                IntPredicate::NE => inkwell::IntPredicate::NE,
+                IntPredicate::GT => inkwell::IntPredicate::UGT,
+                IntPredicate::GE => inkwell::IntPredicate::UGE,
+                IntPredicate::LT => inkwell::IntPredicate::ULT,
+                IntPredicate::LE => inkwell::IntPredicate::ULE,
+            },
+            true => match self {
+                IntPredicate::EQ => inkwell::IntPredicate::EQ,
+                IntPredicate::NE => inkwell::IntPredicate::NE,
+                IntPredicate::GT => inkwell::IntPredicate::SGT,
+                IntPredicate::GE => inkwell::IntPredicate::SGE,
+                IntPredicate::LT => inkwell::IntPredicate::SLT,
+                IntPredicate::LE => inkwell::IntPredicate::SLE,
+            },
+        }
+    }
+}
+
 impl<'ctx, const BITS: usize> IntType<'ctx, BITS, false> {
     pub fn const_uint(&self, value: u64) -> crate::Value<'ctx, Self> {
         crate::Value {
@@ -81,6 +113,29 @@ impl<'ctx, F> crate::BasicBlock<'ctx, F> {
                 .as_any_value_enum(),
             ctx: self.get_context(),
             ty: lhs.ty,
+        }
+    }
+
+    pub fn build_int_compare<const BITS: usize, const SIGNED: bool>(
+        &self,
+        op: IntPredicate,
+        lhs: crate::Value<'ctx, IntType<'ctx, BITS, SIGNED>>,
+        rhs: crate::Value<'ctx, IntType<'ctx, BITS, SIGNED>>,
+        name: &str,
+    ) -> crate::Value<'ctx, BoolType<'ctx>> {
+        crate::Value {
+            original: self
+                .builder
+                .build_int_compare(
+                    op.into_original(SIGNED),
+                    lhs.get_original().into_int_value(),
+                    rhs.get_original().into_int_value(),
+                    name,
+                )
+                .unwrap()
+                .as_any_value_enum(),
+            ctx: self.get_context(),
+            ty: self.get_context().bool_type(),
         }
     }
 }
