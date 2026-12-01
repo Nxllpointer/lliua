@@ -82,4 +82,23 @@ impl<'ctx, F> BasicBlock<'ctx, F> {
             ty: ty.array_type(0).ptr_type(),
         }
     }
+
+    pub fn build_memcpy<T: crate::BasicType<'ctx>, const BITS: usize>(
+        &self,
+        dest: crate::Value<'ctx, crate::PointerType<'ctx, T>>,
+        dest_align_bytes: u32,
+        src: crate::Value<'ctx, crate::PointerType<'ctx, T>>,
+        src_align_bytes: u32,
+        size: crate::Value<'ctx, crate::IntType<'ctx, BITS, false>>,
+    ) {
+        self.builder
+            .build_memcpy(
+                dest.get_original().into_pointer_value(),
+                dest_align_bytes,
+                src.get_original().into_pointer_value(),
+                src_align_bytes,
+                size.get_original().into_int_value(),
+            )
+            .unwrap();
+    }
 }
