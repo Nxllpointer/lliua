@@ -138,4 +138,30 @@ impl<'ctx, F> crate::BasicBlock<'ctx, F> {
             ty: self.get_context().bool_type(),
         }
     }
+
+    pub fn build_int_cast<
+        const BITS_FROM: usize,
+        const SIGNED_FROM: bool,
+        const BITS_TO: usize,
+        const SIGNED_TO: bool,
+    >(
+        &self,
+        int: crate::Value<'ctx, IntType<'ctx, BITS_FROM, SIGNED_FROM>>,
+        int_type: IntType<'ctx, BITS_TO, SIGNED_TO>,
+        name: &str,
+    ) -> crate::Value<'ctx, IntType<'ctx, BITS_TO, SIGNED_TO>> {
+        crate::Value {
+            original: self
+                .builder
+                .build_int_cast(
+                    int.into_original().into_int_value(),
+                    int_type.into_original(),
+                    name,
+                )
+                .unwrap()
+                .as_any_value_enum(),
+            ctx: self.get_context(),
+            ty: int_type,
+        }
+    }
 }
