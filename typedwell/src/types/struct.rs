@@ -64,6 +64,51 @@ impl<'ctx, F> crate::BasicBlock<'ctx, F> {
             },
         }
     }
+
+    pub fn build_struct_extract<M, T: crate::BasicType<'ctx>>(
+        &self,
+        value: crate::Value<'ctx, StructType<'ctx, M>>,
+        element: StructElement<M, T>,
+        name: &str,
+    ) -> crate::Value<'ctx, T> {
+        crate::Value {
+            original: self
+                .builder
+                .build_extract_value(
+                    value.get_original().into_struct_value(),
+                    element.index,
+                    name,
+                )
+                .unwrap()
+                .as_any_value_enum(),
+            ctx: self.get_context(),
+            ty: *(element.get_type)(&value.ty.members),
+        }
+    }
+
+    pub fn build_struct_insert<M, T: crate::BasicType<'ctx>>(
+        &self,
+        value: crate::Value<'ctx, StructType<'ctx, M>>,
+        element: StructElement<M, T>,
+        element_value: crate::Value<'ctx, T>,
+        name: &str,
+    ) -> crate::Value<'ctx, StructType<'ctx, M>> {
+        crate::Value {
+            original: self
+                .builder
+                .build_insert_value(
+                    value.get_original().into_struct_value(),
+                    inkwell::values::BasicValueEnum::try_from(element_value.into_original())
+                        .unwrap(),
+                    element.index,
+                    name,
+                )
+                .unwrap()
+                .as_any_value_enum(),
+            ctx: self.get_context(),
+            ty: value.ty,
+        }
+    }
 }
 
 #[macro_export]
