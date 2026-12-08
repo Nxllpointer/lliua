@@ -11,7 +11,7 @@ crate::create_wrapper! {
     }
 }
 
-pub unsafe trait StructMembers<'ctx> {
+pub unsafe trait StructMembers<'ctx>: Copy {
     fn get_member_types(&self) -> impl Borrow<[crate::BasicTypeEnum<'ctx>]>;
 }
 
@@ -23,6 +23,16 @@ pub struct StructElement<M, T> {
 impl<S, T> StructElement<S, T> {
     pub const unsafe fn new(index: u32, get_type: fn(&S) -> &T) -> Self {
         Self { index, get_type }
+    }
+}
+
+impl<'ctx, M: StructMembers<'ctx>> StructType<'ctx, M> {
+    pub fn const_zero(&self) -> crate::Value<'ctx, StructType<'ctx, M>> {
+        crate::Value {
+            original: self.original.const_zero().as_any_value_enum(),
+            ctx: self.get_context(),
+            ty: *self,
+        }
     }
 }
 
