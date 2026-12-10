@@ -9,6 +9,38 @@ crate::create_wrapper! {
 }
 
 impl<'ctx, F> BasicBlock<'ctx, F> {
+    pub(crate) fn from_original(
+        ctx: &'ctx crate::Context,
+        original: inkwell::basic_block::BasicBlock<'ctx>,
+    ) -> Self {
+        let builder = ctx.get_original().create_builder();
+        builder.position_at_end(original);
+
+        Self {
+            original,
+            ctx,
+            builder,
+        }
+    }
+
+    pub fn prepend_basic_block(&self, name: &str) -> Self {
+        Self::from_original(
+            self.get_context(),
+            self.get_context()
+                .get_original()
+                .prepend_basic_block(*self.get_original(), name),
+        )
+    }
+
+    pub fn append_basic_block(&self, name: &str) -> Self {
+        Self::from_original(
+            self.get_context(),
+            self.get_context()
+                .get_original()
+                .insert_basic_block_after(*self.get_original(), name),
+        )
+    }
+
     pub fn build_unconditional_branch(&self, destination_bb: &Self) {
         self.builder
             .build_unconditional_branch(*destination_bb.get_original())

@@ -77,24 +77,17 @@ where
     }
 }
 
-impl<'ctx, P, R> crate::Value<'ctx, crate::FunctionType<'ctx, P, R>> {
+impl<'ctx, A, R> crate::Value<'ctx, crate::FunctionType<'ctx, A, R>> {
     pub fn append_basic_block(
         &self,
         name: &str,
-    ) -> crate::BasicBlock<'ctx, crate::FunctionType<'ctx, P, R>> {
-        let original = self
-            .get_context()
-            .get_original()
-            .append_basic_block(self.get_original().into_function_value(), name);
-
-        let builder = self.get_context().get_original().create_builder();
-        builder.position_at_end(original);
-
-        crate::BasicBlock {
-            original,
-            ctx: &self.get_context(),
-            builder,
-        }
+    ) -> crate::BasicBlock<'ctx, crate::FunctionType<'ctx, A, R>> {
+        crate::BasicBlock::from_original(
+            self.get_context(),
+            self.get_context()
+                .get_original()
+                .append_basic_block(self.get_original().into_function_value(), name),
+        )
     }
 }
 impl<'ctx, A, R> crate::BasicBlock<'ctx, crate::FunctionType<'ctx, A, R>> {
