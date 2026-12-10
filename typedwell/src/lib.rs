@@ -6,6 +6,8 @@ mod value;
 #[macro_use]
 mod wrapper;
 
+pub mod emit;
+
 pub use basic_block::*;
 pub use context::*;
 pub use module::*;
