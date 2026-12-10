@@ -40,6 +40,27 @@ where
     }
 }
 
+impl<'ctx> crate::VoidType<'ctx> {
+    pub fn function_type<A>(
+        &self,
+        param_types: A,
+        is_var_args: bool,
+    ) -> FunctionType<'ctx, A, crate::VoidType<'ctx>>
+    where
+        A: args::FunctionArgs<'ctx>,
+    {
+        crate::FunctionType {
+            original: {
+                let original_param_types = param_types.arg_types();
+                self.get_original()
+                    .fn_type(original_param_types.borrow(), is_var_args)
+            },
+            ctx: self.get_context(),
+            param_types,
+        }
+    }
+}
+
 impl<'ctx, A, R> crate::Value<'ctx, crate::FunctionType<'ctx, A, R>>
 where
     A: args::FunctionArgs<'ctx>,
