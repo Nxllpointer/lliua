@@ -14,6 +14,9 @@ pub type AllocValueFn<'ctx> = tw::FunctionType<
     tw::PointerType<'ctx, RtValueType<'ctx>>,
 >;
 
+pub type PrintValueFn<'ctx> =
+    tw::FunctionType<'ctx, (tw::PointerType<'ctx, RtValueType<'ctx>>,), tw::VoidType<'ctx>>;
+
 pub type PrintfType<'ctx> =
     tw::FunctionType<'ctx, (tw::PointerType<'ctx, tw::U8Type<'ctx>>,), tw::I32Type<'ctx>>;
 
@@ -25,6 +28,7 @@ pub struct Types<'ctx> {
     pub dim: DimType<'ctx>,
     pub shape_ptr: ShapePtrType<'ctx>,
     pub alloc_value_fn: AllocValueFn<'ctx>,
+    pub print_value_fn: PrintValueFn<'ctx>,
     pub printf: PrintfType<'ctx>,
 }
 
@@ -48,6 +52,8 @@ impl<'ctx> Types<'ctx> {
             .ptr_type()
             .function_type((value_kind, dim_count, shape_ptr), false);
 
+        let print_value_fn = ctx.void_type().function_type((rt_value.ptr_type(),), false);
+
         let printf = ctx
             .i32_type()
             .function_type((ctx.u8_type().ptr_type(),), false);
@@ -60,6 +66,7 @@ impl<'ctx> Types<'ctx> {
             shape_ptr,
             rt_value,
             alloc_value_fn,
+            print_value_fn,
             printf,
         }
     }

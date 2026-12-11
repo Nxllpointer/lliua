@@ -1,4 +1,4 @@
-use tw::{AsArrayType, AsFunctionType};
+use tw::{AsArrayType, AsFunctionType, AsPointerType};
 
 mod runtime;
 mod stacks;
@@ -48,6 +48,23 @@ pub fn compile() {
             )
             .as_concrete();
 
+        let data_ptr = entry.build_load(
+            entry.build_struct_gep(value, crate::value::RtValue::DATA_PTR, ""),
+            "",
+        );
+        let test_elem_ptr = entry.build_array_gep(
+            unsafe {
+                data_ptr
+                    .into_any_value_enum()
+                    .into_typed(lliua.types.num.array_type(0).ptr_type())
+            },
+            lliua.ctx.u32_type().const_uint(2),
+            "",
+        );
+        entry.build_store(test_elem_ptr, lliua.types.num.const_float(1.234567));
+
+        lliua.print_value(&entry, value);
+
         entry.build_return(Some(lliua.ctx.i32_type().const_sint(456)));
 
         println!("{}", lliua.module.to_string());
@@ -59,6 +76,7 @@ pub struct Lliua<'ctx> {
     module: tw::Module<'ctx>,
     types: crate::types::Types<'ctx>,
     alloc_value_fn: tw::Value<'ctx, crate::types::AllocValueFn<'ctx>>,
+    print_value_fn: tw::Value<'ctx, crate::types::PrintValueFn<'ctx>>,
     printf: tw::Value<'ctx, crate::types::PrintfType<'ctx>>,
 }
 
@@ -69,14 +87,16 @@ impl Lliua<'_> {
         let types = crate::types::Types::new(&ctx);
 
         let printf = module.add_function("printf", types.printf, Some(tw::Linkage::External));
-        let alloc_value_fn =
-            crate::runtime::alloc::create_alloc_value_fn(&ctx, &module, &types, printf);
+        let alloc_value_fn = crate::runtime::alloc::create_alloc_value_fn(&ctx, &module, &types);
+        let print_value_fn =
+            crate::runtime::value::create_print_value_fn(&ctx, &module, &types, printf);
 
         let mut lliua = Lliua {
             ctx: &ctx,
             module,
             types,
             alloc_value_fn,
+            print_value_fn,
             printf,
         };
 

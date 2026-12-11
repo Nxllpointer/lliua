@@ -28,7 +28,6 @@ pub fn create_alloc_value_fn<'ctx>(
     ctx: &'ctx tw::Context,
     module: &tw::Module<'ctx>,
     types: &crate::types::Types<'ctx>,
-    printf: tw::Value<'ctx, crate::types::PrintfType<'ctx>>,
 ) -> tw::Value<'ctx, crate::types::AllocValueFn<'ctx>> {
     let function = module.add_function("lliua_rt_alloc", types.alloc_value_fn, None);
 
@@ -95,17 +94,6 @@ pub fn create_alloc_value_fn<'ctx>(
     alloc_value_bb.build_store(
         alloc_value_bb.build_struct_gep(new_value_ptr, crate::value::RtValue::DATA_PTR, ""),
         new_data_ptr,
-    );
-
-    // TODO
-    let format_string = ctx.const_string("Allocated value length: %d\n\0".as_bytes());
-    let format_str_ptr = alloc_value_bb.build_alloca(*format_string.get_type(), "format_str");
-    alloc_value_bb.build_store(format_str_ptr, format_string);
-    alloc_value_bb.build_variadic_call(
-        printf,
-        &(format_str_ptr.decay_array(),),
-        &[len.into_basic_value_enum()],
-        "",
     );
 
     alloc_value_bb.build_return(Some(new_value_ptr));
