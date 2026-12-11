@@ -95,6 +95,27 @@ impl<'ctx, F> crate::BasicBlock<'ctx, F> {
         }
     }
 
+    pub fn build_int_sub<const BITS: usize, const SIGNED: bool>(
+        &self,
+        lhs: crate::Value<'ctx, IntType<'ctx, BITS, SIGNED>>,
+        rhs: crate::Value<'ctx, IntType<'ctx, BITS, SIGNED>>,
+        name: &str,
+    ) -> crate::Value<'ctx, IntType<'ctx, BITS, SIGNED>> {
+        crate::Value {
+            original: self
+                .builder
+                .build_int_sub(
+                    lhs.get_original().into_int_value(),
+                    rhs.get_original().into_int_value(),
+                    name,
+                )
+                .unwrap()
+                .as_any_value_enum(),
+            ctx: self.get_context(),
+            ty: lhs.ty,
+        }
+    }
+
     pub fn build_int_mul<const BITS: usize, const SIGNED: bool>(
         &self,
         lhs: crate::Value<'ctx, IntType<'ctx, BITS, SIGNED>>,
