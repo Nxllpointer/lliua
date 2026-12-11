@@ -137,6 +137,37 @@ impl<'ctx, F> crate::BasicBlock<'ctx, F> {
         }
     }
 
+    pub fn build_int_div<const BITS: usize, const SIGNED: bool>(
+        &self,
+        lhs: crate::Value<'ctx, IntType<'ctx, BITS, SIGNED>>,
+        rhs: crate::Value<'ctx, IntType<'ctx, BITS, SIGNED>>,
+        name: &str,
+    ) -> crate::Value<'ctx, IntType<'ctx, BITS, SIGNED>> {
+        let original = if SIGNED {
+            self.builder
+                .build_int_signed_div(
+                    lhs.get_original().into_int_value(),
+                    rhs.get_original().into_int_value(),
+                    name,
+                )
+                .unwrap()
+        } else {
+            self.builder
+                .build_int_unsigned_div(
+                    lhs.get_original().into_int_value(),
+                    rhs.get_original().into_int_value(),
+                    name,
+                )
+                .unwrap()
+        };
+
+        crate::Value {
+            original: original.as_any_value_enum(),
+            ctx: self.get_context(),
+            ty: lhs.ty,
+        }
+    }
+
     pub fn build_int_compare<const BITS: usize, const SIGNED: bool>(
         &self,
         op: IntPredicate,
