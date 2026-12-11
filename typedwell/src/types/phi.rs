@@ -37,10 +37,7 @@ impl<'ctx, F> crate::BasicBlock<'ctx, F> {
 impl<'ctx, T: crate::AnyType<'ctx>> crate::Value<'ctx, PhiType<'ctx, T>> {
     pub fn add_incoming<F>(
         &self,
-        incoming: &[(
-            crate::Value<'ctx, T>,
-            &crate::BasicBlock<'ctx, F>,
-        )],
+        incoming: &[(crate::Value<'ctx, T>, &crate::BasicBlock<'ctx, F>)],
     ) -> Self {
         let original: Vec<(
             inkwell::values::BasicValueEnum<'ctx>,

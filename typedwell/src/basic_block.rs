@@ -62,6 +62,27 @@ impl<'ctx, F> BasicBlock<'ctx, F> {
             .unwrap();
     }
 
+    pub fn build_switch<const BITS: usize, const SIGNED: bool>(
+        &self,
+        value: crate::Value<'ctx, crate::IntType<'ctx, BITS, SIGNED>>,
+        default: &crate::BasicBlock<'ctx, F>,
+        cases: &[(
+            crate::Value<'ctx, crate::IntType<'ctx, BITS, SIGNED>>,
+            &crate::BasicBlock<'ctx, F>,
+        )],
+    ) {
+        self.builder
+            .build_switch(
+                value.get_original().into_int_value(),
+                *default.get_original(),
+                &cases
+                    .into_iter()
+                    .map(|(value, bb)| (value.get_original().into_int_value(), *bb.get_original()))
+                    .collect::<Vec<_>>(),
+            )
+            .unwrap();
+    }
+
     pub fn build_alloca<T: crate::BasicType<'ctx>>(
         &self,
         ty: T,
