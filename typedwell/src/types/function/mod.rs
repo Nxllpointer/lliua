@@ -91,7 +91,7 @@ impl<'ctx, A, R> crate::Value<'ctx, crate::FunctionType<'ctx, A, R>> {
     }
 }
 impl<'ctx, A, R> crate::BasicBlock<'ctx, crate::FunctionType<'ctx, A, R>> {
-    pub fn build_return(&self, value: Option<crate::Value<R>>) {
+    pub fn build_return(&self, value: Option<crate::Value<'ctx, R>>) {
         match value {
             Some(value) => self
                 .builder
