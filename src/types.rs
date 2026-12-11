@@ -4,7 +4,8 @@ pub type NumType<'ctx> = tw::F64Type<'ctx>;
 
 pub type ValueKindType<'ctx> = tw::U8Type<'ctx>;
 pub type DimCountType<'ctx> = tw::U32Type<'ctx>;
-pub type ShapePtrType<'ctx> = tw::PointerType<'ctx, tw::ArrayType<'ctx, tw::U32Type<'ctx>>>;
+pub type DimType<'ctx> = tw::U32Type<'ctx>;
+pub type ShapePtrType<'ctx> = tw::PointerType<'ctx, tw::ArrayType<'ctx, DimType<'ctx>>>;
 pub type RtValueType<'ctx> = tw::StructType<'ctx, crate::value::RtValue<'ctx>>;
 
 pub type AllocValueFn<'ctx> = tw::FunctionType<
@@ -21,6 +22,7 @@ pub struct Types<'ctx> {
     pub rt_value: RtValueType<'ctx>,
     pub value_kind: ValueKindType<'ctx>,
     pub dim_count: DimCountType<'ctx>,
+    pub dim: DimType<'ctx>,
     pub shape_ptr: ShapePtrType<'ctx>,
     pub alloc_value_fn: AllocValueFn<'ctx>,
     pub printf: PrintfType<'ctx>,
@@ -32,7 +34,8 @@ impl<'ctx> Types<'ctx> {
 
         let value_kind = ctx.u8_type();
         let dim_count = ctx.u32_type();
-        let shape_ptr = ctx.u32_type().array_type(0).ptr_type();
+        let dim = ctx.u32_type();
+        let shape_ptr = dim.array_type(0).ptr_type();
         let data = ctx.void_type().ptr_type();
         let rt_value = ctx.struct_type(crate::value::RtValue {
             value_kind,
@@ -53,6 +56,7 @@ impl<'ctx> Types<'ctx> {
             num,
             value_kind,
             dim_count,
+            dim,
             shape_ptr,
             rt_value,
             alloc_value_fn,
