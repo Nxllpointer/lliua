@@ -41,6 +41,10 @@ impl<'ctx, F> BasicBlock<'ctx, F> {
         )
     }
 
+    pub fn build_unreachable(&self) {
+        self.builder.build_unreachable().unwrap();
+    }
+
     pub fn build_unconditional_branch(&self, destination_bb: &Self) {
         self.builder
             .build_unconditional_branch(*destination_bb.get_original())
