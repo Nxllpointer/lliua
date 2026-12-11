@@ -38,7 +38,7 @@ impl<'ctx, T: crate::AnyType<'ctx>> crate::Value<'ctx, PhiType<'ctx, T>> {
     pub fn add_incoming<F>(
         &self,
         incoming: &[(
-            crate::Value<'ctx, crate::BasicTypeEnum<'ctx>>,
+            crate::Value<'ctx, T>,
             &crate::BasicBlock<'ctx, F>,
         )],
     ) -> Self {

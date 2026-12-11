@@ -24,8 +24,8 @@ pub fn emit_loop<'ctx, F, T: crate::BasicType<'ctx>>(
         body_bb: &body_bb,
     });
     state_phi.add_incoming(&[
-        (initial.into_basic_value_enum(), &current_bb),
-        (next_state.into_basic_value_enum(), &body_bb),
+        (initial, &current_bb),
+        (next_state, &body_bb),
     ]);
 
     body_bb.build_unconditional_branch(&condition_bb);
