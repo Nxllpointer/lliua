@@ -7,3 +7,4 @@ edition = "2024"
 inkwell.workspace = true
 impl-trait-for-tuples.workspace = true
 pastey.workspace = true
+insta.workspace = true

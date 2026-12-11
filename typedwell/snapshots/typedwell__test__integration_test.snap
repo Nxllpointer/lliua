@@ -1,0 +1,16 @@
+---
+source: typedwell/src/test.rs
+expression: module_str
+---
+; ModuleID = 'test_module'
+source_filename = "test_module"
+
+define i32 @main(i32 %0, i32 %1, ptr %2) {
+entry:
+  %call_result = call i32 @main(i32 123, i32 456, ptr null)
+  %loaded_ptr = load i32, ptr %2, align 4
+  %test_struct = alloca { i32, i64 }, align 8
+  %test_struct_second_ptr = getelementptr { i32, i64 }, ptr %test_struct, i64 0, i32 1
+  %test_struct_second = load i64, ptr %test_struct_second_ptr, align 4
+  ret i32 %loaded_ptr
+}

@@ -1,0 +1,24 @@
+---
+source: typedwell/src/emit/loop.rs
+expression: module_str
+---
+; ModuleID = 'test_module'
+source_filename = "test_module"
+
+define i32 @main() {
+entry:
+  br label %loop_condition
+
+loop_condition:                                   ; preds = %loop_body, %entry
+  %state = phi i32 [ 2, %entry ], [ %new_state, %loop_body ]
+  %0 = icmp ult i32 %state, 1000
+  br i1 %0, label %loop_body, label %result
+
+loop_body:                                        ; preds = %loop_condition
+  %new_state = mul i32 %state, 2
+  br label %loop_condition
+
+result:                                           ; preds = %loop_condition
+  %1 = sub i32 %state, 1024
+  ret i32 %1
+}

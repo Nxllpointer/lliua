@@ -87,64 +87,44 @@ pub fn emit_array_ptr_fold<
 #[cfg(test)]
 mod test {
 
-    use crate::{AsArrayType, AsFunctionType, Wrapper, emit::emit_array_ptr_fold};
+    use crate::{AsArrayType, AsFunctionType, emit::emit_array_ptr_fold};
 
+    /// Multiple the initial accumulator times every array element
     #[test]
     fn test_fold() {
-        let ctx = crate::Context::new();
-        let module = ctx.create_module("test");
-        let function = module.add_function(
-            "testfunction",
-            ctx.u32_type().function_type((), false),
-            None,
-        );
+        crate::test::setup_test_function!(ctx, module, main: ctx.u32_type().function_type((), false));
 
-        let entry_bb = function.append_basic_block("entry");
-        let handle_result_bb = function.append_basic_block("handle_result");
+        let setup_bb = main.append_basic_block("setup_array");
+        let handle_result_bb = main.append_basic_block("handle_result");
 
-        let array_ptr = entry_bb.build_alloca(ctx.u32_type().array_type(4), "");
-        entry_bb.build_store(
-            entry_bb.build_array_gep(array_ptr, ctx.u32_type().const_uint(0), ""),
-            ctx.u32_type().const_uint(18),
-        );
-        entry_bb.build_store(
-            entry_bb.build_array_gep(array_ptr, ctx.u32_type().const_uint(1), ""),
-            ctx.u32_type().const_uint(74),
-        );
-        entry_bb.build_store(
-            entry_bb.build_array_gep(array_ptr, ctx.u32_type().const_uint(2), ""),
-            ctx.u32_type().const_uint(24),
-        );
-        entry_bb.build_store(
-            entry_bb.build_array_gep(array_ptr, ctx.u32_type().const_uint(3), ""),
-            ctx.u32_type().const_uint(65),
-        );
+        const FOLD_INITIAL: u64 = 123;
+        const VALUES: &[u64] = &[18, 74, 24, 65];
+        let expected = VALUES.iter().fold(FOLD_INITIAL, std::ops::Mul::mul);
+
+        let value_ty = ctx.u32_type();
+
+        let array_ptr = setup_bb.build_alloca(value_ty.array_type(VALUES.len() as _), "");
+        for (i, v) in VALUES.iter().enumerate() {
+            setup_bb.build_store(
+                setup_bb.build_array_gep(array_ptr, ctx.u32_type().const_uint(i as _), ""),
+                value_ty.const_uint(*v),
+            );
+        }
 
         let result = emit_array_ptr_fold(
-            entry_bb,
+            setup_bb,
             &handle_result_bb,
             array_ptr,
-            ctx.u32_type().const_uint(4),
-            ctx.u32_type().const_uint(10),
+            ctx.u32_type().const_uint(VALUES.len() as _),
+            value_ty.const_uint(FOLD_INITIAL),
             |bb, acc, elem| bb.build_int_mul(acc, elem, ""),
         );
 
-        handle_result_bb.build_return(Some(result));
-        module.original.print_to_stderr();
+        let asserted_result =
+            handle_result_bb.build_int_sub(result, value_ty.const_uint(expected), "");
 
-        inkwell::targets::Target::initialize_native(&Default::default()).unwrap();
-        let triple = &inkwell::targets::TargetMachine::get_default_triple();
-        module.original.set_triple(triple);
-        module
-            .get_original()
-            .run_passes(
-                "default<O3>",
-                &inkwell::targets::Target::from_triple(triple)
-                    .unwrap()
-                    .create_target_machine_from_options(triple, Default::default())
-                    .unwrap(),
-                inkwell::passes::PassBuilderOptions::create(),
-            )
-            .unwrap();
+        handle_result_bb.build_return(Some(asserted_result));
+
+        crate::test::assert_module_snapshot!(module, optimize: true);
     }
 }

@@ -37,18 +37,17 @@ pub fn emit_loop<'ctx, F, T: crate::BasicType<'ctx>>(
 mod test {
     use crate::{AsFunctionType, emit::emit_loop};
 
+    /// Find the smallest power of two greater than 1000
     #[test]
     fn test_emit_loop() {
-        let ctx = crate::Context::new();
-        let module = ctx.create_module("test");
-        let function = module.add_function("testfn", ctx.i32_type().function_type((), false), None);
+        crate::test::setup_test_function!(ctx, module, main: ctx.u32_type().function_type((), false));
 
-        let entry_bb = function.append_basic_block("entry");
-        let end_bb = function.append_basic_block("end");
+        let entry_bb = main.append_basic_block("entry");
+        let result_bb = main.append_basic_block("result");
 
-        let res = emit_loop(
+        let result = emit_loop(
             entry_bb,
-            ctx.u32_type().const_uint(0),
+            ctx.u32_type().const_uint(2),
             |super::EmitLoop {
                  state,
                  condition_bb,
@@ -58,18 +57,22 @@ mod test {
                     condition_bb.build_int_compare(
                         crate::IntPredicate::LT,
                         *state,
-                        state.get_type().const_uint(35),
+                        state.get_type().const_uint(1000),
                         "",
                     ),
                     body_bb,
-                    &end_bb,
+                    &result_bb,
                 );
 
-                *state =
-                    body_bb.build_int_add(*state, state.get_type().const_uint(30), "new_state");
+                *state = body_bb.build_int_mul(*state, state.get_type().const_uint(2), "new_state");
             },
         );
 
-        end_bb.build_return(Some(end_bb.build_int_cast(res, ctx.i32_type(), "")));
+        let asserted_result =
+            result_bb.build_int_sub(result, result.get_type().const_uint(1024), "");
+
+        result_bb.build_return(Some(asserted_result));
+
+        crate::test::assert_module_snapshot!(module, optimize: true);
     }
 }

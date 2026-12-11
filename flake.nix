@@ -24,6 +24,7 @@
           packages = with pkgs; [
               (rust-bin.stable.latest.complete)
               cargo-expand
+              cargo-insta
               llvm_22.dev
             ];
           nativeBuildInputs = with pkgs; [
