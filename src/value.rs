@@ -1,3 +1,4 @@
+#[derive(Debug)]
 pub struct Value<'ctx> {
     pub rt_value: tw::Value<'ctx, tw::PointerType<'ctx, crate::types::RtValueType<'ctx>>>,
 }

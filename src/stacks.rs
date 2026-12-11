@@ -1,3 +1,4 @@
+#[derive(Default, Debug)]
 pub struct Stacks<'ctx> {
     pub main: Vec<crate::value::Value<'ctx>>,
     pub under: Vec<crate::value::Value<'ctx>>,
