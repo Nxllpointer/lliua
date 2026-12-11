@@ -10,12 +10,8 @@ crate::create_wrapper! {
     #[derive(Clone, Copy)]
     pub struct FunctionType[A, R][A, R] => inkwell::types::FunctionType<'ctx> {
         param_types: A,
+        return_ty: R,
     }
-}
-
-crate::create_wrapper! {
-    #[derive(Clone, Copy)]
-    pub struct CallSiteType[R][R] => inkwell::types::AnyTypeEnum<'ctx> {}
 }
 
 pub trait AsFunctionType<'ctx, A, R> {
@@ -36,6 +32,7 @@ where
             },
             ctx: self.get_context(),
             param_types,
+            return_ty: *self,
         }
     }
 }
@@ -57,6 +54,7 @@ impl<'ctx> crate::VoidType<'ctx> {
             },
             ctx: self.get_context(),
             param_types,
+            return_ty: *self,
         }
     }
 }
@@ -74,6 +72,23 @@ where
             .collect();
 
         unsafe { self.ty.param_types.body_values(&original_args) }
+    }
+}
+
+crate::create_wrapper! {
+    #[derive(Clone, Copy)]
+    pub struct CallSiteType[R][R] => inkwell::types::AnyTypeEnum<'ctx> {
+        return_ty: R
+    }
+}
+
+impl<'ctx, R: crate::AnyType<'ctx>> crate::Value<'ctx, CallSiteType<'ctx, R>> {
+    pub fn as_concrete(&self) -> crate::Value<'ctx, R> {
+        crate::Value {
+            original: *self.get_original(),
+            ctx: self.get_context(),
+            ty: self.ty.return_ty,
+        }
     }
 }
 
@@ -150,6 +165,7 @@ impl<'ctx, F> crate::BasicBlock<'ctx, F> {
             ty: CallSiteType {
                 original: original.as_any_value_enum().get_type(),
                 ctx: self.get_context(),
+                return_ty: function.ty.return_ty,
             },
         }
     }
